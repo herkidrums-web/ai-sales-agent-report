@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 영업 에이전트 E2E — v4 재보고</title>
+<style>
+  :root{--primary:#0f172a;--s1:#1e40af;--s2:#7c3aed;--s3:#0d9488;--accent:#f59e0b;--green:#16a34a;--red:#dc2626;--gray:#64748b;--light:#f8fafc;--border:#e2e8f0;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Apple SD Gothic Neo','Noto Sans KR',-apple-system,sans-serif;background:#f1f5f9;color:#1e293b;line-height:2;font-size:14px;}
+  .container{max-width:880px;margin:0 auto;padding:40px 24px 80px;}
+  .hero{background:linear-gradient(135deg,#0f172a 0%,#1e293b 40%,#1e40af 100%);color:white;padding:48px 44px;border-radius:18px;margin-bottom:22px;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;top:-80px;right:-60px;width:300px;height:300px;background:rgba(245,158,11,0.05);border-radius:50%;}
+  .hero-badge{display:inline-block;background:rgba(245,158,11,0.2);color:#fbbf24;padding:4px 14px;border-radius:18px;font-size:11px;font-weight:700;margin-bottom:12px;}
+  .hero h1{font-size:24px;font-weight:800;margin-bottom:6px;position:relative;}
+  .hero .subtitle{font-size:14px;opacity:0.7;position:relative;}
+  .hero .meta{margin-top:12px;font-size:12px;opacity:0.5;position:relative;display:flex;gap:20px;}
+  .section{background:white;border-radius:14px;padding:30px 34px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,0.04);}
+  .section h2{font-size:17px;font-weight:800;color:var(--primary);margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid var(--border);}
+  .section h3{font-size:14px;font-weight:700;color:var(--primary);margin:16px 0 8px;}
+  p{margin-bottom:10px;color:#334155;}
+  .insight{margin:10px 0 14px;padding:14px 18px;border-radius:10px;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1px solid #fde68a;font-size:13px;line-height:1.9;color:#78350f;}
+  .insight strong{color:#92400e;}
+  .comp-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0;}
+  @media(max-width:700px){.comp-grid,.two-col,.metric-grid,.gap-grid{grid-template-columns:1fr;}}
+  .comp-card{padding:16px;border-radius:10px;border-top:4px solid;font-size:12px;}
+  .comp-card.naver{background:#f0fdf4;border-color:var(--green);}.comp-card.kt{background:#fef2f2;border-color:var(--red);}.comp-card.us{background:#eff6ff;border-color:var(--s1);}
+  .comp-label{font-size:10px;font-weight:800;letter-spacing:0.5px;margin-bottom:3px;}
+  .comp-card.naver .comp-label{color:var(--green);}.comp-card.kt .comp-label{color:var(--red);}.comp-card.us .comp-label{color:var(--s1);}
+  .comp-name{font-size:14px;font-weight:800;color:var(--primary);margin-bottom:4px;}
+  .comp-desc{color:#475569;line-height:1.7;}
+  .quote{background:#f8fafc;border-left:3px solid var(--s1);padding:10px 16px;border-radius:0 8px 8px 0;margin:10px 0;font-size:13px;color:#475569;font-style:italic;}
+  .quote .speaker{font-style:normal;font-weight:700;color:var(--primary);display:block;margin-top:3px;font-size:11px;}
+  .bench-table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0;}
+  .bench-table th{background:var(--primary);color:white;padding:8px 10px;text-align:left;font-weight:600;font-size:11px;}
+  .bench-table td{padding:8px 10px;border-bottom:1px solid var(--border);color:#475569;}.bench-table tr:nth-child(even){background:var(--light);}
+  .bench-table th:first-child{border-radius:6px 0 0 0;}.bench-table th:last-child{border-radius:0 6px 0 0;}
+  .metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;}
+  .metric-card{text-align:center;padding:14px 8px;border-radius:10px;background:var(--light);border:1px solid var(--border);}
+  .metric-value{font-size:22px;font-weight:800;color:var(--primary);}.metric-label{font-size:10px;color:var(--gray);margin-top:2px;line-height:1.3;}.metric-source{font-size:9px;color:#94a3b8;margin-top:2px;}
+  .e2e-visual{background:var(--light);border:2px solid var(--border);border-radius:14px;padding:22px;margin:14px 0;}
+  .e2e-stages{display:flex;align-items:stretch;gap:0;}
+  .e2e-stage{flex:1;border-radius:10px;padding:16px 12px;text-align:center;}
+  .e2e-stage.s1{background:#dbeafe;border:2px solid #93c5fd;}.e2e-stage.s2{background:#ede9fe;border:2px solid #c4b5fd;margin:0 -1px;}.e2e-stage.s3{background:#ccfbf1;border:2px solid #5eead4;}
+  .e2e-stage-num{font-size:10px;font-weight:800;letter-spacing:1px;}
+  .e2e-stage.s1 .e2e-stage-num{color:var(--s1);}.e2e-stage.s2 .e2e-stage-num{color:var(--s2);}.e2e-stage.s3 .e2e-stage-num{color:var(--s3);}
+  .e2e-stage-title{font-size:13px;font-weight:800;color:var(--primary);margin:3px 0;}
+  .e2e-stage-sub{font-size:10px;color:var(--gray);margin-bottom:5px;}
+  .e2e-stage-items{text-align:left;font-size:11px;color:#475569;line-height:1.7;}
+  .e2e-stage-items div{padding:1px 0;}.e2e-stage-items div::before{content:'> ';font-weight:700;}
+  .ov-arrow{display:flex;align-items:center;justify-content:center;font-size:20px;color:#94a3b8;min-width:20px;}
+  @media(max-width:700px){.e2e-stages,.org-row,.fw-ring,.level-grid,.tf-grid,.leader-grid{flex-direction:column;gap:8px;}.e2e-stage{margin:0!important;}.ov-arrow,.fw-arrow{transform:rotate(90deg);}}
+  .step-box{border-radius:10px;padding:16px 20px;margin-bottom:10px;border-left:4px solid;}
+  .step-box.sb1{background:#eff6ff;border-color:var(--s1);}.step-box.sb2{background:#faf5ff;border-color:var(--s2);}.step-box.sb3{background:#f0fdfa;border-color:var(--s3);}
+  .step-box h3{font-size:14px;font-weight:800;color:var(--primary);margin-bottom:4px;}
+  .step-box p{font-size:13px;color:#475569;margin-bottom:4px;}
+  .flywheel{background:linear-gradient(135deg,#f8fafc,#f1f5f9);border:2px solid var(--border);border-radius:14px;padding:22px;margin:14px 0;text-align:center;}
+  .flywheel h3{font-size:14px;font-weight:800;color:var(--primary);margin-bottom:12px;}
+  .fw-ring{display:flex;align-items:center;justify-content:center;gap:0;margin:8px 0;flex-wrap:wrap;}
+  .fw-node{padding:10px 14px;border-radius:8px;font-size:11px;font-weight:700;min-width:100px;text-align:center;}
+  .fw-node.n1{background:#dbeafe;color:var(--s1);border:2px solid #93c5fd;}.fw-node.n2{background:#ede9fe;color:var(--s2);border:2px solid #c4b5fd;}.fw-node.n3{background:#ccfbf1;color:var(--s3);border:2px solid #5eead4;}.fw-node.n4{background:#fef3c7;color:#92400e;border:2px solid #fcd34d;}
+  .fw-arrow{font-size:16px;color:#94a3b8;padding:0 3px;}
+  .fw-center{margin:10px auto;padding:12px 20px;border-radius:8px;background:var(--primary);color:#fbbf24;font-size:12px;font-weight:800;display:inline-block;}
+  .org-flow{border:2px solid var(--border);border-radius:12px;padding:18px;margin:12px 0;background:white;}
+  .org-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0;flex-wrap:wrap;}
+  .org-box{padding:6px 10px;border-radius:6px;font-size:11px;font-weight:700;text-align:center;min-width:65px;}
+  .org-customer{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;}.org-rep{background:#dbeafe;color:var(--s1);border:1px solid #93c5fd;}.org-ai{background:#ede9fe;color:var(--s2);border:1px solid #c4b5fd;}.org-card{background:#ccfbf1;color:var(--s3);border:2px solid #14b8a6;font-weight:800;}.org-support{background:#f1f5f9;color:var(--primary);border:1px solid #cbd5e1;}
+  .org-arrow{font-size:13px;color:#94a3b8;flex-shrink:0;}.org-arrow-down{text-align:center;font-size:13px;color:#94a3b8;margin:2px 0;}
+  .ap-box{background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid #fcd34d;border-radius:12px;padding:18px 22px;margin:12px 0;}
+  .ap-box h3{font-size:14px;font-weight:800;color:#92400e;margin-bottom:5px;}.ap-box p{font-size:13px;color:#78350f;line-height:1.9;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;}
+  .level-grid{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap;}
+  .level-card{flex:1;min-width:180px;padding:18px;border-radius:10px;text-align:center;}
+  .level-card.l1{background:#eff6ff;border:2px solid #93c5fd;}.level-card.l2{background:#faf5ff;border:2px solid #c4b5fd;}.level-card.l3{background:#fef3c7;border:2px solid #fcd34d;}
+  .level-num{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--gray);}.level-title{font-size:14px;font-weight:800;color:var(--primary);margin:4px 0;}.level-desc{font-size:11px;color:#475569;line-height:1.6;}.level-time{font-size:10px;color:var(--gray);margin-top:6px;font-weight:700;}
+  .tf-grid{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap;}
+  .tf-card{flex:1;min-width:110px;padding:12px;border-radius:8px;text-align:center;font-size:11px;}
+  .tf-card.lead{background:#dbeafe;border:2px solid #60a5fa;}.tf-card.member{background:var(--light);border:1px solid var(--border);}.tf-card.tech{background:#faf5ff;border:1px solid #c4b5fd;}
+  .tf-role{font-size:9px;font-weight:700;color:var(--gray);}.tf-name{font-size:12px;font-weight:800;color:var(--primary);margin:2px 0;}.tf-desc{font-size:9px;color:var(--gray);}
+  .ms-row{display:flex;gap:0;margin:14px 0;position:relative;}
+  .ms-row::before{content:'';position:absolute;top:16px;left:5%;right:5%;height:3px;background:var(--border);z-index:0;}
+  .ms-item{flex:1;text-align:center;position:relative;z-index:1;}
+  .ms-dot{width:12px;height:12px;border-radius:50%;margin:10px auto 4px;border:3px solid white;}
+  .ms-dot.done{background:var(--green);box-shadow:0 0 0 2px var(--green);}.ms-dot.current{background:var(--accent);box-shadow:0 0 0 3px rgba(245,158,11,0.25);}.ms-dot.s1c{background:var(--s1);box-shadow:0 0 0 2px var(--s1);}.ms-dot.s2c{background:var(--s2);box-shadow:0 0 0 2px var(--s2);}.ms-dot.s3c{background:var(--s3);box-shadow:0 0 0 2px var(--s3);}
+  .ms-label{font-size:10px;font-weight:700;color:var(--gray);}.ms-title{font-size:10px;font-weight:700;color:var(--primary);margin-top:2px;}
+  .leader-grid{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap;}
+  .leader-card{flex:1;min-width:150px;padding:16px;border-radius:10px;border:2px solid var(--border);background:white;}
+  .leader-card .lc-icon{font-size:20px;margin-bottom:4px;}
+  .leader-card .lc-name{font-size:13px;font-weight:800;color:var(--primary);}
+  .leader-card .lc-what{font-size:11px;color:#475569;margin:4px 0;line-height:1.6;}
+  .leader-card .lc-result{font-size:12px;font-weight:700;color:var(--s1);}
+  .leader-card .lc-apply{font-size:10px;color:var(--gray);margin-top:6px;padding-top:6px;border-top:1px solid var(--border);line-height:1.5;}
+  .gap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;}
+  .gap-card{padding:14px;border-radius:10px;text-align:center;}
+  .gap-card .gap-label{font-size:10px;font-weight:700;color:var(--gray);margin-bottom:4px;}
+  .gap-card .gap-now{font-size:16px;font-weight:800;color:var(--red);}
+  .gap-card .gap-arrow{font-size:12px;color:var(--gray);margin:2px 0;}
+  .gap-card .gap-target{font-size:16px;font-weight:800;color:var(--green);}
+  .gap-card .gap-source{font-size:9px;color:#94a3b8;margin-top:2px;}
+  .tco-compare{display:grid;grid-template-columns:1fr auto 1fr;gap:0;margin:14px 0;align-items:center;}
+  .tco-box{padding:18px;border-radius:10px;text-align:center;}
+  .tco-box.sf{background:#fef2f2;border:2px solid #fecaca;}
+  .tco-box.ai{background:#f0fdf4;border:2px solid #86efac;}
+  .tco-vs{font-size:20px;font-weight:800;color:var(--gray);padding:0 12px;}
+  .tco-box .tco-title{font-size:11px;font-weight:700;color:var(--gray);margin-bottom:4px;}
+  .tco-box .tco-price{font-size:24px;font-weight:800;}
+  .tco-box.sf .tco-price{color:var(--red);}
+  .tco-box.ai .tco-price{color:var(--green);}
+  .tco-box .tco-detail{font-size:10px;color:#475569;margin-top:4px;line-height:1.5;}
+  .save-banner{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:2px solid #86efac;border-radius:10px;padding:14px 20px;margin:12px 0;text-align:center;}
+  .save-banner .save-amount{font-size:28px;font-weight:800;color:var(--green);}
+  .save-banner .save-label{font-size:12px;color:#166534;}
+  .appendix-link{display:inline-block;padding:6px 14px;border-radius:6px;background:var(--light);border:1px solid var(--border);font-size:11px;color:var(--s1);text-decoration:none;font-weight:600;margin:4px 2px;}
+  .appendix-link:hover{background:#dbeafe;}
+  .data-slot{background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:4px;font-weight:700;font-size:12px;}
+  .footer{text-align:center;margin-top:36px;font-size:11px;color:var(--gray);}
+  .back-link{display:inline-flex;align-items:center;gap:6px;color:var(--s1);text-decoration:none;font-size:13px;font-weight:600;margin-bottom:18px;}.back-link:hover{text-decoration:underline;}
+  .ba-grid{display:grid;grid-template-columns:1fr 40px 1fr;gap:0;margin:16px 0;align-items:stretch;}
+  @media(max-width:700px){.ba-grid{grid-template-columns:1fr;}.ba-arrow{transform:rotate(90deg);}}
+  .ba-box{padding:20px;border-radius:12px;font-size:12px;line-height:1.8;}
+  .ba-box.before{background:#fef2f2;border:2px solid #fecaca;color:#991b1b;}
+  .ba-box.after{background:#f0fdf4;border:2px solid #86efac;color:#166534;}
+  .ba-arrow{display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--accent);font-weight:800;}
+  .ba-label{font-size:10px;font-weight:800;letter-spacing:2px;margin-bottom:8px;}
+  .ba-box.before .ba-label{color:#ef4444;}.ba-box.after .ba-label{color:#22c55e;}
+  .ba-box .ba-line{margin-bottom:4px;}
+  .crisis-box{background:linear-gradient(135deg,#fef2f2,#fee2e2);border:2px solid #fecaca;border-radius:12px;padding:18px 22px;margin:14px 0;}
+  .crisis-box h3{font-size:14px;font-weight:800;color:#991b1b;margin-bottom:8px;}
+  .crisis-box p{font-size:13px;color:#7f1d1d;line-height:1.9;margin-bottom:6px;}
+  .crisis-box strong{color:#450a0a;}
+  .signal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;}
+  @media(max-width:700px){.signal-grid{grid-template-columns:1fr;}}
+  .signal-card{padding:14px;border-radius:10px;background:var(--light);border:1px solid var(--border);text-align:center;}
+  .signal-type{font-size:10px;font-weight:700;color:var(--gray);margin-bottom:4px;}
+  .signal-example{font-size:11px;color:#475569;line-height:1.6;}
+  .signal-meaning{font-size:10px;font-weight:700;color:var(--s1);margin-top:4px;}
+  @media print{body{background:white;}.section{box-shadow:none;border:1px solid #e2e8f0;break-inside:avoid;}.back-link{display:none;}}
+</style>
+</head>
+<body>
+<div class="container">
+<a href="../" class="back-link">&larr; Meeting Notes</a>
+<div class="hero">
+  <div class="hero-badge">기업AI고객담당 &mdash; AX 추진 2026</div>
+  <h1>AI 영업 에이전트 E2E 추진 보고</h1>
+  <div class="subtitle">영업 조직의 성장 구조를 바꾸는 제안</div>
+  <div class="meta"><span>2026.4.6</span><span>기업AI고객담당</span><span>Confidential</span></div>
+</div>
+
+<!-- ============================================ -->
+<!-- Executive Summary -->
+<!-- ============================================ -->
+<div class="section">
+  <h2>Executive Summary</h2>
+  <p><strong>현상:</strong> 영업 조직의 성장이 사람 의존 + 대형 딜 의존 구조. 사람을 더 뽑아도 적응에 1년+, 이직하면 고객 지식이 리셋. 세일즈포스는 현장에서 안 쓰이고, 음성 데이터는 전량 유실</p>
+  <p><strong>So What:</strong> 이대로 3년 가면 사람만 바뀌고 조직 역량은 제자리. 사람을 더 뽑는 것으로는 해결 안 됨. 성장 구조 자체를 바꿔야 함</p>
+  <p><strong>형상:</strong> 영업사원 한 명이 만드는 파이프라인의 질이 시스템에 의해 올라가는 구조. 사람이 바뀌어도 고객 인텔리전스는 회사에 남고, 신입이 3개월 안에 독립하며, Account Plan이 데이터 기반으로 자동 수립됨</p>
+  <div style="margin-top:12px;">
+    <a href="appendix-1.html" class="appendix-link">별첨1: 글로벌 선도사 상세</a>
+    <a href="appendix-2.html" class="appendix-link">별첨2: 시장 규모 &amp; Gap 분석</a>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- 1. 현상 -->
+<!-- ============================================ -->
+<div class="section">
+  <h2>1. 현상 &mdash; 영업 조직의 성장 구조에 한계가 있다</h2>
+
+  <h3>가. 성장이 사람에 묶여 있다</h3>
+  <p>&bull; 영업사원 <span class="data-slot">[__명]</span>, 3년 미만 <span class="data-slot">[__%]</span></p>
+  <p>&bull; 신입 적응에 1년+. 그 사이 팀장이 코칭/동행에 주 <span class="data-slot">[__시간]</span> 소비 &rarr; 팀장 본인의 딜에 집중 못함</p>
+  <p>&bull; 경험 많은 사람이 이직하면 고객 관계, 딜 맥락, 히스토리가 전부 사라짐. 후임은 처음부터 다시 시작</p>
+  <p>&bull; "사람을 더 뽑아주세요"가 반복되지만, 뽑아도 ROI가 나오기까지 1년+</p>
+
+  <h3>나. 고객 데이터가 축적되지 않는다</h3>
+  <p>&bull; 미팅 40분짜리 음성 &rarr; 개인 디바이스에서 소멸. 남는 것: "미팅 잘 됐습니다. 관심 있어 합니다."</p>
+  <p>&bull; 고객이 한 말, 경쟁사 언급, 예산 신호, 의사결정 구조 &mdash; 전부 영업사원 머릿속에만 존재</p>
+  <p>&bull; 세일즈포스는 있지만 현장에서 안 씀. 직접 입력해야 하는 구조 &rarr; 입력 기피 &rarr; 데이터 품질 저하</p>
+
+  <h3>다. AP가 사업계획이 아니라 영업계획이다</h3>
+  <p>&bull; 데이터가 없으니 "느낌"으로 작성. 고객 페인포인트 나열에 그치고 상품 로드맵과 연결 안 됨</p>
+  <p>&bull; 기술지원/컨설팅팀/사업조직과 고객 데이터 공유도 안 됨 (SF 추가 라이선스 필요)</p>
+
+  <h3>라. 경쟁 환경</h3>
+  <div class="comp-grid">
+    <div class="comp-card naver"><div class="comp-label">NAVER</div><div class="comp-name">AI 전사 도입</div><div class="comp-desc">개발자: Claude 사용. 임원: GPT 엔터프라이즈 사용</div></div>
+    <div class="comp-card kt"><div class="comp-label">KT</div><div class="comp-name">B2B 올인 개편</div><div class="comp-desc">아이디어 회의 6~7명. 공공매출 약 1.2조원</div></div>
+    <div class="comp-card us"><div class="comp-label">당사</div><div class="comp-name">현재</div><div class="comp-desc">영업사원 <span class="data-slot">[__명]</span>. AI 투자 약 3만원/월</div></div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- 2. So What — 이대로 가면 어떻게 되는가 -->
+<!-- ============================================ -->
+<div class="section">
+  <h2>2. So What &mdash; 이대로 3년 가면</h2>
+
+  <div class="crisis-box">
+    <h3>영업 조직의 악순환이 고착된다</h3>
+    <p>&bull; 신입이 적응하는 데 1년. 그 사이 기존 인력이 이직 &rarr; <strong>조직 역량이 늘지 않고 계속 리셋</strong></p>
+    <p>&bull; 팀장은 코칭에 묶여서 본인 딜에 집중 못함 &rarr; <strong>팀장급 생산성도 떨어짐</strong></p>
+    <p>&bull; AICC 같은 신규 상품을 제대로 못 팔고, 새 기회도 못 찾음 &rarr; 만나는 사람만 계속 만남</p>
+    <p>&bull; 결국 <strong>"사람 더 뽑아주세요"만 반복하는데, 뽑아도 같은 구조 &rarr; 영업부서가 기피 조직이 됨</strong></p>
+  </div>
+
+  <div class="insight">
+    <strong>핵심:</strong> 이건 영업사원 개인의 문제가 아니라 <strong>구조의 문제</strong>. 지금 영업 조직의 지식 축적/전달/활용 구조가 10년 전과 동일함. 사람을 더 뽑는 것으로는 해결 안 됨. <strong>인원 추가 없이 기존 인원의 생산성을 올리는 구조</strong>가 필요.
+  </div>
+
+  <h3>3년 후 비교: 안 하면 vs 하면</h3>
+  <table class="bench-table">
+    <tr><th></th><th style="color:#ef4444;">안 하면 ('29년)</th><th style="color:#22c55e;">하면 ('29년)</th></tr>
+    <tr><td><strong>신입 적응</strong></td><td>여전히 1년+. 팀장이 다 끌고 다님</td><td>AI 시뮬레이터로 3개월 내 독립</td></tr>
+    <tr><td><strong>이직 시</strong></td><td>고객 관계/딜 맥락 전부 소멸</td><td>고객 인텔리전스가 시스템에 남아있음</td></tr>
+    <tr><td><strong>팀장 시간</strong></td><td>코칭/동행에 계속 묶임</td><td>AI가 코칭, 팀장은 전략에 집중</td></tr>
+    <tr><td><strong>파이프라인</strong></td><td>감으로 관리. "분위기 좋았습니다"</td><td>구매 신호/이탈 신호가 데이터로 보임</td></tr>
+    <tr><td><strong>Account Plan</strong></td><td>희망사항 나열 = 영업계획</td><td>니즈카드 기반 = 사업계획</td></tr>
+    <tr><td><strong>조직 역량</strong></td><td>3년 전과 동일. 사람 바뀌면 리셋</td><td>3년치 고객 데이터가 경쟁력. 후발 추격 불가</td></tr>
+  </table>
+</div>
+
+<!-- ============================================ -->
+<!-- 3. 형상 — Before / After -->
+<!-- ============================================ -->
+<div class="section">
+  <h2>3. 형상 &mdash; 만들면 어떻게 달라지는가</h2>
+
+  <h3>장면 1: 월요일 아침 — 팀장과 영업사원</h3>
+  <div class="ba-grid">
+    <div class="ba-box before">
+      <div class="ba-label">BEFORE</div>
+      <div class="ba-line"><strong>팀장:</strong> "토스 미팅 어땠어?"</div>
+      <div class="ba-line"><strong>영업사원:</strong> "좋았습니다. 관심 있어 합니다."</div>
+      <div class="ba-line"><strong>팀장:</strong> "뭐에 관심? 예산은? 경쟁사는?"</div>
+      <div class="ba-line"><strong>영업사원:</strong> "... 다음에 확인하겠습니다."</div>
+      <div class="ba-line" style="margin-top:8px;font-style:italic;color:#b91c1c;">AP에 적히는 것: "토스 — 클라우드 관심. 지속 팔로우."</div>
+    </div>
+    <div class="ba-arrow">&rarr;</div>
+    <div class="ba-box after">
+      <div class="ba-label">AFTER</div>
+      <div class="ba-line"><strong>시스템 자동 리포트:</strong></div>
+      <div class="ba-line">&#x25B8; 토스 CTO실 미팅 (42분, 참석 4명)</div>
+      <div class="ba-line">&#x25B8; "멀티클라우드" 7회, "비용 최적화" 4회</div>
+      <div class="ba-line">&#x25B8; CFO 발언: "상반기에 결정해야 한다"</div>
+      <div class="ba-line">&#x25B8; 경쟁 신호: "KT도 만나봤는데" 1회</div>
+      <div class="ba-line">&#x25B8; 니즈카드 3건 &rarr; 상품개발팀 전달 완료</div>
+      <div class="ba-line" style="margin-top:8px;font-style:italic;color:#166534;"><strong>팀장은 "CFO 미팅 잡아" 한마디면 됨</strong></div>
+    </div>
+  </div>
+
+  <h3>장면 2: 미팅 데이터가 10개 고객에서 쌓이면</h3>
+  <div class="ba-grid">
+    <div class="ba-box before">
+      <div class="ba-label">BEFORE</div>
+      <div class="ba-line">토스: "클라우드 관심"</div>
+      <div class="ba-line">카카오뱅크: "인프라 검토 중"</div>
+      <div class="ba-line">쏘카: "보안 이슈 논의"</div>
+      <div class="ba-line" style="margin-top:8px;font-style:italic;color:#b91c1c;">각각 별개 건으로 관리. 패턴이 안 보임.</div>
+    </div>
+    <div class="ba-arrow">&rarr;</div>
+    <div class="ba-box after">
+      <div class="ba-label">AFTER</div>
+      <div class="ba-line"><strong>니즈카드 패턴 분석:</strong></div>
+      <div class="ba-line">&#x25B8; "멀티클라우드 관리형" 니즈: 3개사 동시 발생</div>
+      <div class="ba-line">&#x25B8; "보안 관제 강화" 니즈: 4개사 반복</div>
+      <div class="ba-line" style="margin-top:8px;font-style:italic;color:#166534;"><strong>상품개발팀이 이걸 보면 → 신상품 기획 근거가 됨.<br>AP가 자동으로 사업계획이 되는 구조.</strong></div>
+    </div>
+  </div>
+
+  <h3>장면 3: 음성 데이터에서 뽑아내는 것</h3>
+  <p>"고객이 뭘 말했나"가 아니라, <strong>의사결정에 영향을 주는 신호</strong>를 구조화하는 것:</p>
+  <div class="signal-grid">
+    <div class="signal-card"><div class="signal-type">구매 신호</div><div class="signal-example">"내년 예산에 반영하려고"</div><div class="signal-meaning">&rarr; 딜 타이밍 포착</div></div>
+    <div class="signal-card"><div class="signal-type">이탈 신호</div><div class="signal-example">"KT가 요즘 잘하더라"</div><div class="signal-meaning">&rarr; 경쟁 위협 감지</div></div>
+    <div class="signal-card"><div class="signal-type">기회 신호</div><div class="signal-example">"AI 인프라 확대 검토 중"</div><div class="signal-meaning">&rarr; 신규 파이프라인</div></div>
+    <div class="signal-card"><div class="signal-type">의사결정 구조</div><div class="signal-example">"이건 CTO가 결정합니다"</div><div class="signal-meaning">&rarr; MEDDPICC 자동 매핑</div></div>
+    <div class="signal-card"><div class="signal-type">불만 신호</div><div class="signal-example">"응답이 너무 느려요"</div><div class="signal-meaning">&rarr; 리텐션 리스크</div></div>
+    <div class="signal-card"><div class="signal-type">예산 신호</div><div class="signal-example">"상반기에 결정해야 한다"</div><div class="signal-meaning">&rarr; 클로징 타이밍</div></div>
+  </div>
+  <div class="insight"><strong>핵심:</strong> 이 신호들이 자동으로 구조화되면, 딜의 건강도가 감이 아니라 데이터로 보임. "이 딜은 구매 신호 7개, 이탈 신호 2개, 의사결정자 미접촉" &mdash; 이게 파이프라인 관리임. <strong>지금은 이 모든 것이 영업사원 머릿속에만 있고, 퇴사하면 사라짐.</strong></div>
+</div>
+
+<!-- ============================================ -->
+<!-- 4. 솔루션 E2E 3단계 -->
+<!-- ============================================ -->
+<div class="section">
+  <h2>4. 솔루션 &mdash; 어떻게 만드는가</h2>
+  <p>세일즈포스를 대체하면서, 미팅 전&middot;중&middot;후를 관통하는 AI 시스템 구축:</p>
+  <div class="e2e-visual">
+    <div class="e2e-stages">
+      <div class="e2e-stage s1"><div class="e2e-stage-num">STEP 1</div><div class="e2e-stage-title">영업사원 시뮬레이터</div><div class="e2e-stage-sub">미팅 전 &mdash; 예습</div><div class="e2e-stage-items"><div>상품 Q&amp;A (RAG)</div><div>AI 고객 롤플레이</div><div>용어 사전</div><div>피드백 분석</div></div></div>
+      <div class="ov-arrow">&rarr;</div>
+      <div class="e2e-stage s2"><div class="e2e-stage-num">STEP 2</div><div class="e2e-stage-title">고객 대응 에이전트</div><div class="e2e-stage-sub">미팅 중 &mdash; 실전 + 자산화</div><div class="e2e-stage-items"><div>실시간 STT</div><div>키워드 자동 탐지</div><div>감정/의도 분석</div><div><strong>음성 데이터 축적</strong></div></div></div>
+      <div class="ov-arrow">&rarr;</div>
+      <div class="e2e-stage s3"><div class="e2e-stage-num">STEP 3</div><div class="e2e-stage-title">니즈카드 파이프라인</div><div class="e2e-stage-sub">미팅 후 &mdash; 연계 + AP</div><div class="e2e-stage-items"><div>미팅 자동 구조화</div><div>니즈카드 생성</div><div>유관부서 자동 공유</div><div><strong>AP 데이터 축적</strong></div></div></div>
+    </div>
+  </div>
+
+  <div class="step-box sb1">
+    <h3>Step 1. 영업사원 시뮬레이터 &mdash; <em>Hyperbound 방식 + 한국어 B2B 특화</em></h3>
+    <p>AI와 실전처럼 연습. 팀장 코칭 없이 자기학습. Hyperbound가 200만 시간 통화로 학습시킨 것처럼, 축적된 데이터로 시나리오 고도화</p>
+  </div>
+  <div class="step-box sb2">
+    <h3>Step 2. 고객 대응 에이전트 &mdash; <em>Gong + Cogito 결합</em></h3>
+    <p>실시간 STT + 감정/의도 분석. 도이치텔레콤처럼 기존 프로세스에 녹이는 형태. <strong>핵심: 음성 데이터가 회사 자산으로 축적</strong>. Gong이 5억 건+ 분석으로 win rate 35% 높인 구조를 내부에 구축</p>
+  </div>
+  <div class="step-box sb3">
+    <h3>Step 3. 니즈카드 &rarr; AP &mdash; <em>키엔스 Needs Card의 AI 자동화</em></h3>
+    <p>키엔스가 월 1~2건 수동 제출하는 것을, AI가 미팅당 자동 추출. 고객 요구+맥락+감정이 <strong>상품 개발 로드맵에 직접 연결</strong> &rarr; AP 자동 수립</p>
+  </div>
+
+  <!-- 니즈카드 → AP 연결 플로우 -->
+  <div class="org-flow">
+    <p style="text-align:center;font-size:12px;font-weight:800;color:var(--primary);margin-bottom:6px;">니즈카드 &rarr; 상품 로드맵 &rarr; Account Plan</p>
+    <div class="org-row"><div class="org-box org-customer">고객 미팅</div><div class="org-arrow">&rarr;</div><div class="org-box org-ai">AI 분석<br><span style="font-size:9px;font-weight:400;">텍스트+음성+감정</span></div><div class="org-arrow">&rarr;</div><div class="org-box org-card">니즈카드</div></div>
+    <div class="org-arrow-down">&darr;</div>
+    <div class="org-row"><div class="org-box org-support">기술지원</div><div class="org-box org-support">컨설팅팀</div><div class="org-box org-support">사업조직</div></div>
+    <div class="org-arrow-down">&darr; 페인포인트 축적</div>
+    <div class="org-row"><div class="org-box" style="background:#ede9fe;color:var(--s2);border:2px solid #c4b5fd;min-width:150px;font-weight:800;">상품 개발 로드맵 연결</div><div class="org-arrow">&rarr;</div><div class="org-box" style="background:#fef3c7;color:#92400e;border:2px solid #fcd34d;min-width:150px;font-weight:800;">Account Plan 자동 수립</div></div>
+  </div>
+
+  <!-- 플라이휠 -->
+  <div class="flywheel">
+    <h3>데이터 플라이휠 &mdash; 쓸수록 고도화</h3>
+    <div class="fw-ring"><div class="fw-node n1">S1: 시뮬레이터</div><div class="fw-arrow">&rarr;</div><div class="fw-node n2">S2: 실시간 + 음성 축적</div><div class="fw-arrow">&rarr;</div><div class="fw-node n3">S3: 니즈카드 + AP</div></div>
+    <div class="fw-ring" style="margin-top:6px;"><div class="fw-node n4">성과 데이터 + 고도화된 시나리오 &rarr; S1 학습 품질 향상</div></div>
+    <div class="fw-center">S1 &rarr; S2 &rarr; S3 &rarr; 다시 S1이 좋아지는 선순환</div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- 5. 사업화 방향 -->
+<!-- ============================================ -->
+<div class="section">
+  <h2>5. 사업화 방향</h2>
+  <div class="level-grid">
+    <div class="level-card l1"><div class="level-num">LEVEL 1</div><div class="level-title">내부 도구</div><div class="level-desc">세일즈포스 대체<br>영업 조직 생산성 향상</div><div class="level-time">~2026년 9월</div></div>
+    <div class="level-card l2"><div class="level-num">LEVEL 2</div><div class="level-title">컨설팅 + 교육</div><div class="level-desc">L1 검증 레퍼런스 기반<br>외부 기업 대상 확장</div><div class="level-time">2027년~</div></div>
+    <div class="level-card l3"><div class="level-num">LEVEL 3</div><div class="level-title">SaaS 사업</div><div class="level-desc">한국형 B2B Revenue Intelligence<br>키엔스 모델 적용</div><div class="level-time">2028년~</div></div>
+  </div>
+  <div class="insight">내부에서 검증한 시스템이 곧 외부 사업의 레퍼런스. 지금 시작하면 3년치 데이터가 해자(moat)가 됨. 시간이 곧 경쟁력.</div>
+</div>
+
+<!-- ============================================ -->
+<!-- 6. 참고: 글로벌 벤치마크 -->
+<!-- ============================================ -->
+<div class="section" style="padding:22px 30px;">
+  <h2>6. 참고 &mdash; 글로벌에서는 이미 하고 있다</h2>
+  <table class="bench-table">
+    <tr><th>기업</th><th>무엇을 하는가</th><th>성과</th></tr>
+    <!-- SOURCE: Gong Labs, 100만+ 기회 분석 -->
+    <tr><td><a href="https://www.gong.io" target="_blank" style="color:var(--s1);">Gong.io</a></td><td>영업 통화 AI 분석 &rarr; 딜 예측/코칭</td><td>Win Rate +35%, 인당 매출 +77%</td></tr>
+    <!-- SOURCE: hyperbound.ai, Vanta CRO 인터뷰 -->
+    <tr><td><a href="https://www.hyperbound.ai" target="_blank" style="color:var(--s1);">Hyperbound</a></td><td>AI 롤플레이로 영업사원 훈련</td><td>신입 적응 60% 단축 (Vanta 사례)</td></tr>
+    <!-- SOURCE: verint.com/cogito -->
+    <tr><td><a href="https://www.verint.com/cogito/" target="_blank" style="color:var(--s1);">Cogito</a></td><td>통화 중 200+ 음성 신호 실시간 감지</td><td>MetLife, Humana 적용</td></tr>
+    <!-- SOURCE: telekom.com MWC 2026 -->
+    <tr><td><a href="https://www.telekom.com/en/media/media-information/archive/mwc-2026-world-premiere-of-ai-powered-call-assistant-1102906" target="_blank" style="color:var(--s1);">도이치텔레콤</a></td><td>네트워크 레벨 AI 통화</td><td>MWC 2026 세계 최초 발표</td></tr>
+    <!-- SOURCE: companiesmarketcap.com, Yahoo Finance -->
+    <tr><td><a href="https://www.keyence.com/ss/products/business_solution/" target="_blank" style="color:var(--s1);">Keyence</a></td><td>Needs Card + 자체 CRM + 컨설팅 영업</td><td>영업이익률 51.9%</td></tr>
+  </table>
+  <p style="font-size:12px;color:var(--gray);margin-top:8px;">한국 B2B 영업 특화 Voice Intelligence는 완전한 공백. 에이닷/마이K = B2C, 리턴제로/클로바노트 = 범용 회의록. <a href="appendix-1.html" class="appendix-link">별첨1: 상세</a></p>
+</div>
+
+<div class="footer">
+  기업AI고객담당 &middot; 2026.4.5 &middot; Confidential<br>
+  <div style="margin-top:8px;">
+    <a href="appendix-1.html" class="appendix-link">별첨1: 글로벌 선도사 상세</a>
+    <a href="appendix-2.html" class="appendix-link">별첨2: 시장 규모 &amp; Gap</a>
+  </div>
+</div>
+</div>
+</body>
+</html>

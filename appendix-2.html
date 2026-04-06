@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>별첨2: 시장 규모 &amp; Gap 분석 — AI 영업 에이전트 E2E v4</title>
+<style>
+  :root{--primary:#0f172a;--s1:#1e40af;--s2:#7c3aed;--s3:#0d9488;--accent:#f59e0b;--green:#16a34a;--red:#dc2626;--gray:#64748b;--light:#f8fafc;--border:#e2e8f0;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Apple SD Gothic Neo','Noto Sans KR',-apple-system,sans-serif;background:#f1f5f9;color:#1e293b;line-height:2;font-size:14px;}
+  .container{max-width:880px;margin:0 auto;padding:40px 24px 80px;}
+  .hero{background:linear-gradient(135deg,#0f172a 0%,#1e293b 40%,#1e40af 100%);color:white;padding:36px 44px;border-radius:18px;margin-bottom:22px;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;top:-80px;right:-60px;width:300px;height:300px;background:rgba(245,158,11,0.05);border-radius:50%;}
+  .hero-badge{display:inline-block;background:rgba(245,158,11,0.2);color:#fbbf24;padding:4px 14px;border-radius:18px;font-size:11px;font-weight:700;margin-bottom:10px;}
+  .hero h1{font-size:20px;font-weight:800;position:relative;}
+  .hero .subtitle{font-size:13px;opacity:0.7;position:relative;margin-top:4px;}
+  .section{background:white;border-radius:14px;padding:30px 34px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,0.04);}
+  .section h2{font-size:17px;font-weight:800;color:var(--primary);margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid var(--border);}
+  .section h3{font-size:14px;font-weight:700;color:var(--primary);margin:16px 0 8px;}
+  p{margin-bottom:10px;color:#334155;}
+  .insight{margin:10px 0 14px;padding:14px 18px;border-radius:10px;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1px solid #fde68a;font-size:13px;line-height:1.9;color:#78350f;}
+  .insight strong{color:#92400e;}
+  .bench-table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0;}
+  .bench-table th{background:var(--primary);color:white;padding:8px 10px;text-align:left;font-weight:600;font-size:11px;}
+  .bench-table td{padding:8px 10px;border-bottom:1px solid var(--border);color:#475569;}.bench-table tr:nth-child(even){background:var(--light);}
+  .bench-table th:first-child{border-radius:6px 0 0 0;}.bench-table th:last-child{border-radius:0 6px 0 0;}
+  .metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;}
+  @media(max-width:700px){.metric-grid,.gap-grid{grid-template-columns:repeat(2,1fr)!important;}}
+  .metric-card{text-align:center;padding:14px 8px;border-radius:10px;background:var(--light);border:1px solid var(--border);}
+  .metric-value{font-size:22px;font-weight:800;color:var(--primary);}.metric-label{font-size:10px;color:var(--gray);margin-top:2px;line-height:1.3;}.metric-source{font-size:9px;color:#94a3b8;margin-top:2px;}
+  .gap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0;}
+  .gap-card{padding:16px;border-radius:10px;text-align:center;background:var(--light);border:1px solid var(--border);}
+  .gap-card .gap-label{font-size:10px;font-weight:700;color:var(--gray);margin-bottom:6px;}
+  .gap-card .gap-now{font-size:18px;font-weight:800;color:var(--red);}
+  .gap-card .gap-arrow{font-size:14px;color:var(--gray);margin:4px 0;}
+  .gap-card .gap-target{font-size:18px;font-weight:800;color:var(--green);}
+  .gap-card .gap-source{font-size:9px;color:#94a3b8;margin-top:4px;line-height:1.4;}
+  .market-bar{margin:8px 0;}
+  .market-bar-label{font-size:11px;font-weight:700;color:var(--primary);margin-bottom:3px;display:flex;justify-content:space-between;}
+  .market-bar-track{background:#e2e8f0;border-radius:6px;height:22px;position:relative;overflow:hidden;}
+  .market-bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;font-size:10px;font-weight:700;color:white;}
+  .empty-box{background:#fff7ed;border:2px solid #fed7aa;border-radius:10px;padding:16px 20px;margin:12px 0;text-align:center;}
+  .empty-box .empty-title{font-size:16px;font-weight:800;color:#c2410c;margin-bottom:4px;}
+  .empty-box .empty-desc{font-size:13px;color:#9a3412;line-height:1.8;}
+  .quote{background:#f8fafc;border-left:3px solid var(--s1);padding:10px 16px;border-radius:0 8px 8px 0;margin:10px 0;font-size:13px;color:#475569;font-style:italic;}
+  .back-link{display:inline-flex;align-items:center;gap:6px;color:var(--s1);text-decoration:none;font-size:13px;font-weight:600;margin-bottom:18px;}.back-link:hover{text-decoration:underline;}
+  .footer{text-align:center;margin-top:36px;font-size:11px;color:var(--gray);}
+  @media print{body{background:white;}.section{box-shadow:none;border:1px solid #e2e8f0;break-inside:avoid;}.back-link{display:none;}}
+</style>
+</head>
+<body>
+<div class="container">
+<a href="index.html" class="back-link">&larr; 본문으로 돌아가기</a>
+
+<div class="hero">
+  <div class="hero-badge">별첨 2</div>
+  <h1>시장 규모 &amp; Gap 분석</h1>
+  <div class="subtitle">글로벌 Revenue Intelligence 시장 &middot; 한국 공백 &middot; 당사 기회</div>
+</div>
+
+<!-- ===== 글로벌 시장 규모 ===== -->
+<div class="section">
+  <h2>글로벌 Revenue Intelligence / Conversation Intelligence 시장</h2>
+
+  <!-- NOTE: 시장 규모 수치는 리서치사별 편차가 매우 큼. 아래는 확인된 데이터 포인트만 기재 -->
+  <!-- SOURCE: Conversational AI 시장 — Grand View Research ($11.58B 2024, CAGR 23.7%), Fortune Business Insights ($14.79B 2025), MarketsandMarkets -->
+  <!-- SOURCE: Conversation Intelligence Software — Future Market Insights ($25.3B 2025 → $55.7B 2035, CAGR 8.2%) -->
+  <!-- SOURCE: Gong+Chorus = 25.7% 시장점유율 — marketgrowthreports.com -->
+  <!-- NOTE: "Conversation Intelligence"와 "Conversational AI"는 다른 시장 세그먼트. 전자가 당사 해당 영역 -->
+  <div class="metric-grid">
+    <div class="metric-card"><div class="metric-value">약 2.8~3.6조원</div><div class="metric-label">Conversation Intelligence<br>Platform (2024~25)</div><div class="metric-source">Market Growth Reports</div></div>
+    <div class="metric-card"><div class="metric-value">CAGR 20~28%</div><div class="metric-label">성장률 (리서치사별 범위)</div><div class="metric-source">다수 리서치사 종합</div></div>
+    <div class="metric-card"><div class="metric-value">약 9.7조원</div><div class="metric-label">Gong 기업가치</div><div class="metric-source">Series E, 2021</div></div>
+    <div class="metric-card"><div class="metric-value">0원</div><div class="metric-label">한국 B2B<br>Voice Intelligence</div><div class="metric-source">완전한 공백</div></div>
+  </div>
+
+  <h3>확인된 시장 데이터 포인트</h3>
+  <table class="bench-table">
+    <tr><th>데이터 포인트</th><th>수치</th><th>출처</th><th>비고</th></tr>
+    <tr><td><strong>Conversation Intelligence Platform</strong></td><td>약 2.8조원 (2024) &rarr; 약 3.6조원 (2025)</td><td>Market Growth Reports</td><td>CAGR 27.6%</td></tr>
+    <tr><td><strong>Conv. Intelligence Software</strong></td><td>약 33.9조원 (2025) &rarr; 약 74.6조원 (2035)</td><td>Future Market Insights</td><td>CAGR 8.2% (넓은 정의)</td></tr>
+    <tr><td><strong>Conversational AI (상위 시장)</strong></td><td>약 15.5조원 (2024)</td><td>Grand View Research</td><td>CAGR 23.7%</td></tr>
+    <tr><td><strong>Gong + Chorus 점유율</strong></td><td>25.7%</td><td>Market Growth Reports</td><td>엔터프라이즈 배포 기준</td></tr>
+    <tr><td><strong>Gong ARR</strong></td><td>약 4,000억원+ (2024)</td><td>TechCrunch, 2025.3.5</td><td>IPO 가능성 시사</td></tr>
+  </table>
+
+  <div class="insight"><strong>주의:</strong> 리서치사별 시장 정의와 범위가 다르므로 수치 편차가 큼. 핵심은 절대 규모보다 <strong>CAGR 20%+ 고성장 시장</strong>이라는 점과, <strong>한국 시장은 완전한 공백</strong>이라는 사실.</div>
+
+  <h3>시장 규모 참고 (리서치사별 범위)</h3>
+  <!-- NOTE: 아래 바 차트는 리서치사별 범위를 시각화한 것. 정밀한 비교가 아닌 규모감 전달용 -->
+  <div class="market-bar"><div class="market-bar-label"><span>Conversational AI (상위 시장)</span><span>약 15.5조 &rarr; 55.5조원 (2030)</span></div><div class="market-bar-track"><div class="market-bar-fill" style="width:80%;background:linear-gradient(90deg,#3b82f6,#1e40af);">Grand View Research</div></div></div>
+  <div class="market-bar"><div class="market-bar-label"><span>Conv. Intelligence Platform</span><span>약 2.8조 &rarr; 25조원 (2033)</span></div><div class="market-bar-track"><div class="market-bar-fill" style="width:45%;background:linear-gradient(90deg,#8b5cf6,#7c3aed);">Market Growth Reports</div></div></div>
+  <div class="market-bar"><div class="market-bar-label"><span>Gong 단일 기업 ARR</span><span>약 4,000억원+ (2024)</span></div><div class="market-bar-track"><div class="market-bar-fill" style="width:15%;background:linear-gradient(90deg,#14b8a6,#0d9488);">TechCrunch</div></div></div>
+</div>
+
+<!-- ===== 한국 시장 공백 ===== -->
+<div class="section">
+  <h2>한국 시장: B2B Voice Intelligence = 완전한 공백</h2>
+
+  <div class="empty-box">
+    <div class="empty-title">한국 B2B 영업 특화 Voice Intelligence 시장 = 0원</div>
+    <div class="empty-desc">에이닷/마이K = B2C 개인비서 &middot; 리턴제로/클로바노트 = 범용 회의록<br>Gong 수준의 딜 인텔리전스 &middot; 코칭 &middot; 예측 = <strong>존재하지 않음</strong></div>
+  </div>
+
+  <h3>국내 유사 서비스 포지셔닝</h3>
+  <table class="bench-table">
+    <tr><th>서비스</th><th>운영사</th><th>분류</th><th>B2B 영업 특화</th><th>딜 인텔리전스</th><th>음성 감정 분석</th></tr>
+    <tr><td>에이닷</td><td>SKT</td><td>B2C 개인비서</td><td style="color:var(--red);">X</td><td style="color:var(--red);">X</td><td style="color:var(--red);">X</td></tr>
+    <tr><td>마이K</td><td>KT</td><td>B2C 개인비서</td><td style="color:var(--red);">X</td><td style="color:var(--red);">X</td><td style="color:var(--red);">X</td></tr>
+    <tr><td>리턴제로</td><td>리턴제로</td><td>범용 STT</td><td style="color:var(--red);">X</td><td style="color:var(--red);">X</td><td style="color:var(--red);">X</td></tr>
+    <tr><td>클로바노트</td><td>네이버</td><td>범용 회의록</td><td style="color:var(--red);">X</td><td style="color:var(--red);">X</td><td style="color:var(--red);">X</td></tr>
+    <tr><td>AICC (당사)</td><td>LG U+</td><td>B2C 컨택센터</td><td style="color:var(--red);">X (B2C)</td><td style="color:var(--red);">X</td><td style="color:var(--accent);">△</td></tr>
+    <tr><td><strong>AI 에이전트 (당사)</strong></td><td><strong>LG U+</strong></td><td><strong>B2B 딜 인텔리전스</strong></td><td style="color:var(--green);font-weight:800;">O</td><td style="color:var(--green);font-weight:800;">O</td><td style="color:var(--green);font-weight:800;">O</td></tr>
+  </table>
+
+  <div class="insight">
+    <strong>기회:</strong> 글로벌 CAGR 25~30%로 급성장 중인 시장에서 한국은 완전한 공백. B2B 영업 프로세스가 한국 특유의 톱다운 의사결정, 관계 영업, 그룹사 구조에 맞춰져야 하므로 글로벌 솔루션(Gong 등)이 그대로 진입하기 어려움. <strong>한국형 Revenue Intelligence의 First-mover 기회</strong>.
+  </div>
+</div>
+
+<!-- ===== 당사 현재 vs 목표 Gap ===== -->
+<div class="section">
+  <h2>당사 현재 vs 목표 Gap 분석</h2>
+  <p>글로벌 선도사 벤치마크를 <strong>보수적으로</strong> 적용한 목표치:</p>
+
+  <div class="gap-grid">
+    <div class="gap-card">
+      <div class="gap-label">신입 적응 기간</div>
+      <div class="gap-now">[현재 TBD]</div>
+      <div class="gap-arrow">&darr;</div>
+      <div class="gap-target">[목표 TBD]</div>
+      <!-- SOURCE: Hyperbound/Vanta — hyperbound.ai, Stevie Case CRO 인터뷰 -->
+      <div class="gap-source">Vanta(미국 보안인증 SaaS)<br>BDR팀 210일&rarr;72일</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-label">영업 승률</div>
+      <div class="gap-now">[현재 TBD]</div>
+      <div class="gap-arrow">&darr;</div>
+      <div class="gap-target">[목표 TBD]</div>
+      <!-- SOURCE: Gong — 100만+ 기회 분석, gong.io/press -->
+      <div class="gap-source">벤치마크: Gong Smart Tracker<br>Win Rate +35%</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-label">음성 데이터 축적</div>
+      <div class="gap-now">0건 (전량 유실)</div>
+      <div class="gap-arrow">&darr;</div>
+      <div class="gap-target">미팅 전 건 자동</div>
+      <div class="gap-source">자동 녹음 + STT<br>+ 구조화 저장</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-label">미팅 보고서 작성</div>
+      <div class="gap-now">[현재 TBD]</div>
+      <div class="gap-arrow">&darr;</div>
+      <div class="gap-target">[목표 TBD]</div>
+      <div class="gap-source">AI 자동 구조화<br>(파일럿 후 측정)</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-label">니즈카드 생성</div>
+      <div class="gap-now">수동 (거의 미작성)</div>
+      <div class="gap-arrow">&darr;</div>
+      <div class="gap-target">미팅당 자동</div>
+      <!-- SOURCE: 키엔스 — 1인 월 1~2건 (note.com, sales-data-analysis.com) -->
+      <div class="gap-source">벤치마크: 키엔스 수동 월 1~2건<br>AI로 자동화</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-label">CRM 비용</div>
+      <div class="gap-now">[현재 SF 비용 TBD]</div>
+      <div class="gap-arrow">&darr;</div>
+      <div class="gap-target">자체 구축 전환</div>
+      <!-- SOURCE: TCO 비교는 appendix-2 상세 산출 -->
+    </div>
+  </div>
+</div>
+
+<!-- ===== 글로벌 벤치마크 ROI ===== -->
+<div class="section">
+  <h2>글로벌 벤치마크: AI 영업 도구 ROI</h2>
+
+  <table class="bench-table">
+    <tr><th>지표</th><th>벤치마크</th><th>출처 (검증 상태)</th><th>당사 적용</th></tr>
+    <!-- SOURCE: Gong Labs, 1,418개 조직, 100만+ 기회 분석 — gong.io/press -->
+    <tr><td><strong>Win Rate 향상</strong></td><td>+35%</td><td>Gong Smart Tracker (✅ 확인)</td><td>TBD (파일럿 후)</td></tr>
+    <!-- SOURCE: Gong Labs — venturebeat.com/ai/gong-study-sales-teams-using-ai-generate-77-more-revenue-per-rep -->
+    <tr><td><strong>인당 매출 차이</strong></td><td>+77%</td><td>Gong Labs, AI 활용 vs 미활용 (✅ 확인)</td><td>TBD (파일럿 후)</td></tr>
+    <!-- SOURCE: Hyperbound/Vanta — hyperbound.ai, Stevie Case CRO 인터뷰 -->
+    <tr><td><strong>Ramp-up 단축</strong></td><td>60% (210일&rarr;72일)</td><td>Hyperbound/Vanta (✅ 확인)</td><td>TBD (파일럿 후)</td></tr>
+    <!-- NOTE: Forecast +20%는 Gong 마케팅 자료 인용, 독립 검증 미확인 -->
+    <tr><td><strong>Forecast 정확도</strong></td><td>향상 (수치 미확인)</td><td>Gong 마케팅 자료 (⚠️ 독립검증 필요)</td><td>TBD</td></tr>
+    <!-- SOURCE: Salesforce State of Sales 6th Ed — 71% 비영업, McKinsey "automating 20% capacity" -->
+    <tr><td><strong>비영업 시간 절감</strong></td><td>20% 용량 확보</td><td>McKinsey (✅ 확인)</td><td>TBD (파일럿 후)</td></tr>
+    <!-- NOTE: 소셜 셀링 78%는 LinkedIn State of Sales 보고서에서 자주 인용되나, 당사 맥락과 직접 관련 약함 -->
+    <tr><td><strong>소셜 셀링 효과</strong></td><td>78% 아웃퍼폼</td><td>LinkedIn (참고용)</td><td>참고 지표</td></tr>
+  </table>
+
+  <div class="insight">
+    <strong>원칙:</strong> 글로벌 벤치마크는 <strong>방향성과 가능성의 근거</strong>로만 사용. 당사 실제 개선 수치는 L1 파일럿 결과를 기반으로 설정함. 한국 B2B 환경 특수성(톱다운 의사결정, 관계 영업, 조직 변화 저항)을 감안하여 보수적으로 접근.
+  </div>
+</div>
+
+<!-- ===== 사업화 시장 규모 ===== -->
+<div class="section">
+  <h2>사업화 시장 규모 추정 (Level 2-3)</h2>
+
+  <!-- NOTE: TAM/SAM/SOM은 가정 기반 추정. L1 파일럿 결과 + 시장 반응을 보고 구체화 필요 -->
+  <h3>한국 B2B 영업 AI 시장 TAM/SAM/SOM (가정 기반 추정)</h3>
+  <table class="bench-table">
+    <tr><th>구분</th><th>정의</th><th>규모 추정</th><th>산출 가정</th></tr>
+    <tr><td><strong>TAM</strong></td><td>한국 B2B 기업 영업 조직 전체</td><td>TBD</td><td>시장 조사 필요 (B2B 기업 수 &times; 인당 단가)</td></tr>
+    <tr><td><strong>SAM</strong></td><td>대기업/중견 기업 영업 조직</td><td>TBD</td><td>상위 기업 수 &times; 영업 인원 &times; 인당 단가</td></tr>
+    <tr><td><strong>SOM</strong></td><td>당사 영업력 도달 가능 규모</td><td>TBD</td><td>통신/IDC/클라우드 인접 기업 대상</td></tr>
+  </table>
+
+  <h3>Level 별 사업화 방향 (매출 규모는 L1 검증 후 구체화)</h3>
+  <table class="bench-table">
+    <tr><th>단계</th><th>시점</th><th>모델</th><th>매출 추정</th><th>비고</th></tr>
+    <tr><td><strong>L2 컨설팅</strong></td><td>2027~</td><td>컨설팅 + 파일럿</td><td>TBD</td><td>L1 성과 레퍼런스 기반</td></tr>
+    <tr><td><strong>L3 SaaS</strong></td><td>2028~</td><td>SaaS + 교육</td><td><strong>TBD</strong></td><td>L2 시장 반응 기반</td></tr>
+  </table>
+
+  <div class="insight">
+    <strong>키엔스 모델과의 정합:</strong> 키엔스가 Needs Card + 자체 CRM + 컨설팅 영업으로 <strong>영업이익률 51.9%</strong>를 달성한 것처럼, 당사도 내부 검증(L1) &rarr; 컨설팅(L2) &rarr; SaaS+교육(L3)으로 확장. 내부에서 검증한 시스템이 곧 외부 사업의 레퍼런스가 되는 구조. 매출 규모는 각 단계 검증 결과를 기반으로 구체화.
+  </div>
+</div>
+
+<!-- ===== 경쟁 포지셔닝 ===== -->
+<div class="section">
+  <h2>경쟁사 대비 포지셔닝</h2>
+
+  <table class="bench-table">
+    <tr><th>역량</th><th>LG U+ (당사)</th><th>KT</th><th>SKT</th></tr>
+    <tr><td><strong>B2B 영업 AI</strong></td><td style="color:var(--green);font-weight:700;">추진 중 (First-mover)</td><td>미착수</td><td>미착수</td></tr>
+    <tr><td><strong>음성 AI</strong></td><td>AICC + TIRO 보유</td><td>AICC 보유</td><td>에이닷 (B2C)</td></tr>
+    <tr><td><strong>B2B 영업 조직</strong></td><td>기업AI고객담당</td><td>B2B 올인 조직개편</td><td>B2B 강화 중</td></tr>
+    <tr><td><strong>AI 내재화</strong></td><td>영업 현장 직접 개발</td><td>전문 조직 중심</td><td>전문 조직 중심</td></tr>
+    <tr><td><strong>Voice Data 자산</strong></td><td style="color:var(--green);font-weight:700;">축적 시작 (구축 시)</td><td>미축적</td><td>미축적</td></tr>
+    <tr><td><strong>니즈카드 시스템</strong></td><td style="color:var(--green);font-weight:700;">AI 자동화 추진</td><td>없음</td><td>없음</td></tr>
+  </table>
+
+  <div class="insight">
+    <strong>핵심:</strong> KT는 B2B 올인 조직개편으로 물량 공세, SKT는 에이닷으로 B2C AI 선행. 그러나 <strong>B2B 영업 특화 Voice Intelligence + 니즈카드 자동화는 양사 모두 미착수</strong>. 당사가 먼저 시작하면 데이터 플라이휠이 돌아가면서 후발 주자의 추격이 어려워짐. <strong>시간이 곧 해자(moat)</strong>.
+  </div>
+</div>
+
+<!-- ===== '28년 목표 연결 ===== -->
+<div class="section">
+  <h2>'28년 매출 1위 목표와의 연결</h2>
+
+  <table class="bench-table">
+    <tr><th>기여 경로</th><th>효과</th><th>매출 기여</th></tr>
+    <tr><td><strong>기존 영업 생산성 향상</strong></td><td>승률/Ramp-up/보고서 시간 개선 (TBD)</td><td>기존 CAGR 18% 유지 지원</td></tr>
+    <tr><td><strong>L2 컨설팅 사업</strong></td><td>컨설팅 + 파일럿</td><td>TBD (L1 검증 후)</td></tr>
+    <tr><td><strong>L3 SaaS + 교육</strong></td><td>한국형 Revenue Intelligence</td><td><strong>TBD (L2 성과 기반)</strong></td></tr>
+    <tr><td colspan="2"><strong>'28년 기여 방향</strong></td><td><strong>생산성 향상 + 비용 절감 + 신규 사업</strong></td></tr>
+  </table>
+
+  <div class="insight">
+    <strong>결론:</strong> AI 영업 에이전트 E2E는 단순한 내부 도구가 아니라 <strong>'28년 매출 1위 목표의 성장 기반</strong>. 기존 영업 생산성 향상 + 신규 사업 기회가 동시에 확보되는 전략. 매출 규모는 각 Level 검증 결과로 구체화하되, 내부 검증이 곧 외부 사업 레퍼런스이므로 <strong>빠른 착수 = 해자 구축</strong>.
+  </div>
+</div>
+
+<div class="footer">
+  별첨2: 시장 규모 &amp; Gap 분석 &middot; 기업AI고객담당 &middot; 2026.4.3 &middot; Confidential<br>
+  <a href="index.html" class="back-link" style="margin-top:8px;">&larr; 본문으로 돌아가기</a>
+</div>
+</div>
+</body>
+</html>
